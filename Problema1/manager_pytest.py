@@ -1,58 +1,38 @@
-from employee import Employee, emp1
-from math import ceil
+from employee import Employee
+from manager import Manager
 
-X=len("Bogdan-Costin")
-Y=len("Dumitriu")
+#functie test daca verifica conditia de mostenire, Manager subclasa a Employee
+def test_mostenire():
+    assert issubclass(Manager, Employee)
 
-class Manager(Employee):
-    mgr_count = 0
-    def __init__(self,name,salary,task,position,department="433D_Dumitriu_Bogdan-Costin"):
-        super().__init__(name,salary)
-        self.tasks = task
-        self.position = position
-        self.department = department
-        Manager.mgr_count += 1
+#functie verifica daca obiectul m (Manager) este instanta a Employee 
+def test_manager_este_employee():
+    m=Manager("Bogdan",10000,{"task1":"done"},"CEO")
+    assert isinstance(m, Employee)
 
-    def display_employee(self):
-        if X%6==0:
-            print(f"Salariu: {self.salary}")
-        elif X%6==1:
-            print(f"Nume: {self.name}")
-        elif X%6==2:
-            print(f"Departamentul: {self.department}")
-        elif X%6==3:
-            print(f"Task (key): {list(self.tasks.keys())}")
-        elif X%6==4:
-            print(f"Pozitia: {self.position}")
-        else:
-            print(f"Status (value): {list(self.tasks.values())}")
+def test_atribute_manager():
+    m=Manager("Bogdan",10000,{"task1":"done"},"CEO")
+    assert hasattr(m, "position") #are atributul position
+    #intoarce valoarea atributului department
+    assert getattr(m, "department")=="433D_Dumitriu_Bogdan-Costin" #atributul department are valoarea corecta
 
-manageri=[]
-nr_manageri=ceil(Y/5)
-nr_taskuri=ceil(Y/6)
+#un Obiect de tip Manager ar trb sa creasca contorul emp_count
+def test_emp_count():
+    inainte = Employee.emp_count
+    m = Manager("Ion", 7000, {"t1": "New"}, "QA")
+    assert Employee.emp_count == inainte + 1
 
-for i in range(nr_manageri):
-    print(f"Manager {i+1}:")
-    name=input("Nume: ")
-    salary=input("Salariu: ")
-    position=input("Pozitia: ")
-    task={}
-    while len(task)<nr_taskuri:
-        task_name=input(f"Task {len(task)+1} (key): ")
-        if task_name in task:
-            print("Task-ul exista deja. Introduceti un alt task.")
-            continue
-        task_status=input(f"Status {len(task)+1} (value): ")
-        task[task_name]=task_status
-    manageri.append(Manager(name,salary,task,position))
+#cauta atributul in ob m dupa clasa Manager, dupa Employee unde il gaseste
+def test_emp_count_prin_instanta():
+    m = Manager("Ion", 7000, {"t1": "New"}, "QA")
+    assert m.emp_count == Employee.emp_count
 
-print ("Angajati:")
-emp1.display_employee()
+def test_modify_task_mostenit():
+    m = Manager("Ion", 7000, {"t1": "New"}, "QA")
+    m.modify_task("t1", "In Progress")
+    #Metoda este din Employee pt ca Manager nu o are
+    assert m.tasks["t1"] == "In Progress"
+    #cauta o cheie care nu exista
+    assert m.tasks.get("t9")==None
 
-print ("Manageri:")
-for mgr in manageri:
-    mgr.display_employee()
 
-print(f"emp_count, prin instanta Employee: {emp1.emp_count}")
-print(f"emp_count, prin instanta Manager: {manageri[0].emp_count}")
-print(f"mgr_count: {Manager.mgr_count}")
